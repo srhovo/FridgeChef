@@ -1,0 +1,102 @@
+.art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  flex: none;
+  background-repeat: no-repeat;
+  background-size: 400% 400%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.market {
+  background-image: url('../art/market.webp');
+  clip-path: inset(3% 0 0);
+}
+.pantry {
+  background-image: url('../art/pantry.webp');
+  background-size: 500% 500%;
+  clip-path: inset(2% 3% 1% 5%);
+}
+.scenes {
+  background-image: url('../art/scenes.webp');
+  clip-path: inset(1%);
+}
+.inspiration {
+  background-image: url('../art/inspiration.webp');
+  background-size: 300% 300%;
+}
+.specials {
+  background-image: url('../art/specials.webp');
+  background-size: 500% 500%;
+}
+.dishes {
+  background-image: url('../art/dishes.webp');
+}
+.food {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  flex: none;
+}
+.food .art {
+  height: 100%;
+}
+.photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1.92;
+  background: var(--light);
+  border-radius: var(--r);
+}
+.photo:not(.still-life) .art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  min-height: 100%;
+  min-width: 100%;
+  width: auto;
+  height: auto;
+  aspect-ratio: 1.5;
+  mix-blend-mode: normal;
+  transform: translate(-50%, -50%) scale(1.035);
+  transition: transform 0.22s;
+}
+.still-life {
+  display: flex;
+  justify-content: center;
+  background: radial-gradient(ellipse at 40% 35%, #fffdf3, #f4f1dc);
+}
+.recipe:nth-child(even) .still-life {
+  background: radial-gradient(ellipse at 40% 35%, #f5fbea, #e5efdf);
+}
+.still-life .art {
+  width: auto;
+  height: 69%;
+  max-width: 76%;
+  background-color: transparent;
+  transform: rotate(-6deg);
+}
+.still-life .art:only-child {
+  height: 78%;
+  transform: none;
+}
+.still-life .art + .art {
+  height: 53%;
+  margin-left: -5%;
+  transform: translateY(22%) rotate(10deg);
+}
+.still-life .art:nth-child(3) {
+  height: 42%;
+  transform: translateY(-27%) rotate(4deg);
+}
+@media (hover: hover) {
+  .idea:hover .photo:not(.still-life) .art,
+  .read:hover .photo:not(.still-life) .art {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}

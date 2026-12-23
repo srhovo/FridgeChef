@@ -38,7 +38,47 @@ async function exercise(engine, url) {
       })
       assert.deepEqual(result, [0, []], name + ' overflows ' + JSON.stringify(result))
     }
+    const visibleArt = async (selector, minSize = 12) => {
+      const ok = await p
+        .locator(selector)
+        .first()
+        .evaluate((node, size) => {
+          const rect = node.getBoundingClientRect()
+          const style = getComputedStyle(node)
+          return (
+            rect.width >= size &&
+            rect.height >= size &&
+            style.visibility === 'visible' &&
+            style.backgroundImage.includes('data:image/webp;base64,')
+          )
+        }, minSize)
+      assert.ok(ok, selector + ' should display a visible image')
+    }
     await p.goto(url)
+    const decoded = await p.evaluate(async () => {
+      const urls = [
+        ...document.querySelector('style').textContent.matchAll(/data:image\/webp;base64,[\w/+]+=*/g),
+      ]
+      return Promise.all(
+        urls.map(async ([src]) => {
+          const pic = new Image()
+          pic.src = src
+          await pic.decode()
+          return pic.naturalWidth > 0 && pic.naturalHeight > 0
+        }),
+      )
+    })
+    assert.equal(decoded.length, 7)
+    assert.ok(decoded.every(Boolean))
+    await visibleArt('.hero .kitchen', 80)
+    await visibleArt('.tile .art')
+    await visibleArt('.ideas .photo .art')
+    await tap('nav', 'fridge')
+    await visibleArt('.empty-art .kitchen')
+    await tap('nav', 'heart')
+    await visibleArt('.empty-art .scenes')
+    await tap('nav', 'home')
+    console.log('  all seven WebP assets decoded, home and empty views visible ✓')
     await fitting('home')
     assert.equal(await p.locator('.tile').count(), 8)
     assert.equal(await read('items'), null)
@@ -61,7 +101,16 @@ async function exercise(engine, url) {
     await tap('open-add')
     await fitting('catalog')
     assert.equal(await p.locator('[data-action="pick"]').count(), 358)
+    await visibleArt('[data-id=pork] .pantry')
     await tap('pick', 'pork')
+    await tap('add-category', '蔬菜')
+    await tap('pick', 'tomato')
+    await tap('unpick', 'pork')
+    assert.equal(await p.locator('#picked button').count(), 1)
+    await tap('add-category', '肉类')
+    assert.equal(await press('pick', 'pork'), 'false')
+    await tap('unpick', 'tomato')
+    assert.equal(await at('save-add').isDisabled(), true)
     await tap('cancel')
     await waitSheet()
     assert.deepEqual(await read('items'), [])
@@ -105,7 +154,17 @@ async function exercise(engine, url) {
     await tap('minus', 'egg')
     await count(3)
     assert.equal(await at('select', 'egg').isDisabled(), true)
+    await tap('scope', 'empty')
+    assert.equal(await p.locator('.stock-row').count(), 1)
     await tap('plus', 'egg')
+    await count(4)
+    assert.equal(await p.locator('.stock-row').count(), 0)
+    await tap('scope', 'selected')
+    assert.equal(await p.locator('.stock-row').count(), 1)
+    await tap('select', 'egg')
+    assert.equal(await p.locator('.stock-row').count(), 0)
+    await tap('scope', 'all')
+    await tap('select', 'egg')
     await count(4)
     await tap('remove', 'egg')
     await tap('cancel')
@@ -143,8 +202,12 @@ async function exercise(engine, url) {
     assert.equal(await p.locator('#menu-search').inputValue(), '番茄炒蛋')
     assert.equal(await p.locator('.sort select').inputValue(), 'time')
     assert.equal(await press('ready'), 'true')
+    await visibleArt('.recipe .photo .inspiration')
     await tap('nav', 'heart')
+    await visibleArt('.saved-heading .art')
+    await visibleArt('.recipe .photo .inspiration')
     await tap('detail', '1')
+    await visibleArt('.recipe-intro .inspiration')
     await page('detail')
     await tap('back')
     await page('heart')
@@ -197,6 +260,7 @@ async function exercise(engine, url) {
     assert.equal(await p.locator('.recipe strong').first().textContent(), '番茄炒蛋')
     await p.locator('#menu-search').fill('没有这道菜xxx')
     await tap('reset-menu')
+    await visibleArt('[data-recipe="3"] .photo .dishes')
     await tap('more')
     const last = p.locator('.recipe .read').last()
     await last.scrollIntoViewIfNeeded()
@@ -264,14 +328,19 @@ async function exercise(engine, url) {
       await fitting('home ' + width)
       await tap('nav', 'fridge')
       await fitting('fridge ' + width)
+      await visibleArt('.choose .food .art', 22)
       await tap('open-add')
       await fitting('sheet ' + width)
       await tap('cancel')
       await waitSheet()
       await tap('match')
       await fitting('menu ' + width)
+      await visibleArt('.recipe .photo .art', 24)
       await tap('detail')
       await fitting('detail ' + width)
+      await visibleArt('.recipe-intro .photo .art', 32)
+      await tap('nav', 'heart')
+      await fitting('favorites ' + width)
     }
     console.log('  responsive layout and long quantities, 7 viewports ✓')
     await ctx.close()

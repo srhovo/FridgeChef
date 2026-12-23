@@ -1,4 +1,4 @@
-import { common, portions, inspiration, group } from './model.js'
+import { scene } from './artwork.js'
 
 const paths = {
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
@@ -72,7 +72,7 @@ export function filters(key, choices, active) {
     .join('')}</div>`
 }
 export function empty(iconName, title, note, action, label) {
-  return `<section class="empty"><span>${icon(iconName)}</span><h2>${title}</h2><p>${note}</p>
+  return `<section class="empty"><span class="empty-art">${iconName === 'fridge' ? '<i class="kitchen"></i>' : scene(iconName)}</span><h2>${title}</h2><p>${note}</p>
     ${action ? `<button class="secondary" ${act(action)}>${label}${icon('right')}</button>` : ''}</section>`
 }
 export function sheetTitle(title) {
@@ -80,35 +80,8 @@ export function sheetTitle(title) {
 }
 export const sheetError = '<p id="sheet-error" role="alert" hidden></p>'
 
-const art = new Map([...common, ...portions].map((id, index) => [id, index]))
-const groupIcons = {
-  肉类: 'fork',
-  海鲜: 'fork',
-  蛋奶: 'fridge',
-  蔬菜: 'leaf',
-  菌菇: 'leaf',
-  水果: 'leaf',
-  主食: 'recipes',
-}
-function position(index, columns) {
-  const x = index % columns,
-    y = Math.floor(index / columns)
-  return `background-position:${(x * 100) / (columns - 1)}% ${(y * 100) / (columns - 1)}%`
-}
-export function foodArt(food) {
-  const index = art.get(food.id)
-  return index == null
-    ? `<span class="food fallback">${icon(groupIcons[group(food)] || 'bag')}</span>`
-    : `<span aria-hidden="true" class="food sprite" style="${position(index, 4)}"></span>`
-}
-export function photo(id) {
-  const index = inspiration.indexOf(id)
-  return index < 0
-    ? ''
-    : `<span class="photo" aria-hidden="true"><i style="${position(index, 3)}"></i></span>`
-}
 export function meta(recipe) {
-  return `<span class="meta">${icon('clock')}${recipe.time} 分钟<i></i>${recipe.difficulty}<i></i>${recipe.category}</span>`
+  return `<span class="meta">${icon('clock')}${recipe.time} 分钟<i></i><span class="extra-meta">${recipe.difficulty}</span><i></i><span class="extra-meta">${recipe.category}</span></span>`
 }
 export function stars(recipe, score = 0) {
   return `<div class="stars" role="group" aria-label="给${recipe.name}评分">${[1, 2, 3, 4, 5]

@@ -7,12 +7,14 @@ import {
   stock,
   countSelected,
   available,
+  inventoryStatus,
   fridge,
   rows,
   rowHTML,
   summary,
   addSheet,
   catalog,
+  pickedFood,
   editSheet,
 } from './inventory.js'
 import {
@@ -39,7 +41,8 @@ try {
 const store = createStore(storage)
 const matcher = createMatcher()
 const steps = new Map()
-const fridgeFilter = { category: '', query: '' }
+const newInventoryFilter = () => ({ category: '', query: '', scope: 'all' })
+const fridgeFilter = newInventoryFilter()
 const menus = { recipes: newFilters('related'), heart: newFilters('favorites') }
 let route = { view: 'home' }
 let quick = false,
@@ -101,6 +104,7 @@ function selectFilter(button) {
 function render() {
   const data = store.data
   const { view, from } = route
+  if (view === 'fridge' && !stock(data.items).length) Object.assign(fridgeFilter, newInventoryFilter())
   warn()
   document.body.dataset.view = view
   for (const btn of document.querySelectorAll('nav button')) {
@@ -174,11 +178,25 @@ function appendCards(start) {
   $('more').innerHTML = moreButton(state.limit, results.rows.length)
 }
 function refreshStock() {
+  const empty = !stock(store.data.items).length
+  if (empty) {
+    render()
+    return
+  }
+  $('stock-status').innerHTML = inventoryStatus(store.data.items, fridgeFilter.scope)
   $('inventory').innerHTML = rows(store.data.items, fridgeFilter)
   $('summary').innerHTML = summary(store.data.items)
 }
 function replaceRow(id) {
   const row = main.querySelector(`[data-row="${id}"]`)
+  const updated = store.data.items.get(id)
+  if (
+    (fridgeFilter.scope === 'selected' && (!updated.quantity || !updated.selected)) ||
+    (fridgeFilter.scope === 'empty' && updated.quantity)
+  ) {
+    refreshStock()
+    return
+  }
   const focused = row.contains(document.activeElement) && document.activeElement.dataset.action
   const previous = row.previousElementSibling
   const list = row.parentNode
@@ -190,7 +208,11 @@ function replaceRow(id) {
   // Keep this control mounted as long as selection is unchanged.
   const nextCount = countSelected(store.data.items)
   const count = $('summary').querySelector('b')
+  const emptyCount = stock(store.data.items).filter((r) => !r.quantity).length
+  const emptyLabel = $('stock-status').querySelector('[data-id=empty] b')
+  if (Number(emptyLabel.textContent) !== emptyCount) emptyLabel.textContent = String(emptyCount)
   if (Number(count.textContent) !== nextCount) {
+    $('stock-status').querySelector('[data-id=selected] b').textContent = String(nextCount)
     count.textContent = String(nextCount)
     $('summary').querySelector('button').disabled = !nextCount
   }
@@ -249,8 +271,22 @@ function pick(button, id) {
   if (modal.ids.has(id)) modal.ids.delete(id)
   else modal.ids.add(id)
   const picked = modal.ids.has(id)
-  button.setAttribute('aria-pressed', String(picked))
-  button.querySelector('svg').outerHTML = icon(picked ? 'check' : 'plus')
+  if (button) {
+    button.setAttribute('aria-pressed', String(picked))
+    button.querySelector('svg').outerHTML = icon(picked ? 'check' : 'plus')
+  }
+  const review = $('picked')
+  review.hidden = !modal.ids.size
+  if (picked) {
+    review.insertAdjacentHTML('beforeend', pickedFood(id))
+    review.scrollLeft = review.scrollWidth
+  } else {
+    const chip = review.querySelector(`[data-id="${id}"]`)
+    const next = chip.nextElementSibling || chip.previousElementSibling || $('add-search')
+    const focused = chip === document.activeElement
+    chip.remove()
+    if (focused) next.focus({ preventScroll: true })
+  }
   const apply = sheet.querySelector('[data-action="save-add"]')
   apply.disabled = !modal.ids.size
   apply.textContent = modal.ids.size ? `添加 ${modal.ids.size} 种食材` : '选好后添加'
@@ -260,7 +296,7 @@ function saveBatch() {
   const count = modal.ids.size
   const items = addFoods(store.data.items, modal.ids)
   if (!saved(store.commit({ items }))) return
-  Object.assign(fridgeFilter, emptyFilter())
+  Object.assign(fridgeFilter, newInventoryFilter())
   if (route.view === 'home') {
     // Replace the modal entry with the fridge page. Back returns to the homepage.
     hideSheet()
@@ -317,7 +353,7 @@ function rate(button, id, stars) {
   const favorite = store.data.favorites.has(id)
   const inList = route.view !== 'detail'
   if (inList && (menus[route.view].sort === 'rating' || (route.view === 'heart' && !favorite))) {
-    if (route.view === 'heart' && !store.data.favorites.size) render()
+    if (route.view === 'heart' && !favorite) render()
     else refreshMenu(false)
   } else {
     const group = button.parentElement
@@ -365,6 +401,12 @@ function onAction(e) {
         openMenu('all')
       else go(id)
       break
+    case 'reload': {
+      const url = new URL(documentUrl)
+      url.searchParams.set('refresh', Date.now())
+      location.replace(url.href)
+      break
+    }
     case 'search':
       openMenu('all', true)
       break
@@ -375,6 +417,7 @@ function onAction(e) {
       openMenu('all')
       break
     case 'fridge':
+      Object.assign(fridgeFilter, newInventoryFilter())
       go('fridge')
       break
     case 'cycle':
@@ -393,6 +436,9 @@ function onAction(e) {
       break
     case 'pick':
       pick(button, id)
+      break
+    case 'unpick':
+      pick($('catalog').querySelector(`[data-id="${id}"]`), id)
       break
     case 'save-add':
       saveBatch()
@@ -414,6 +460,11 @@ function onAction(e) {
       input.focus()
       break
     }
+    case 'scope':
+      fridgeFilter.scope = id
+      refreshStock()
+      if (!e.detail) $('stock-status').querySelector(`[data-id="${id}"]`).focus()
+      break
     case 'category':
       fridgeFilter.category = id
       selectFilter(button)
@@ -432,7 +483,7 @@ function onAction(e) {
       refreshCatalog()
       break
     case 'reset-fridge':
-      Object.assign(fridgeFilter, emptyFilter())
+      Object.assign(fridgeFilter, newInventoryFilter())
       render()
       break
     case 'all':

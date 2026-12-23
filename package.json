@@ -2,13 +2,16 @@
   "name": "fridge-chef",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check && node --test tests/*.test.mjs",
     "test": "npm run check && node tests/browser.mjs",
     "compare": "node tests/parity.mjs && node tests/compatibility.mjs",
-    "bench": "node tests/benchmark.mjs"
+    "bench": "node tests/benchmark.mjs",
+    "verify:pages": "node scripts/check-pages.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

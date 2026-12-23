@@ -1,6 +1,7 @@
 import { cuisines, recipes } from './model.js'
-import { icon, act, meta, search, filters, empty, stars, photo } from './ui.js'
-import { countSelected } from './inventory.js'
+import { icon, act, meta, search, filters, empty, stars } from './ui.js'
+import { photo, scene } from './artwork.js'
+import { countSelected, ideas } from './inventory.js'
 
 const sorts = { match: '匹配度', rating: '我的评分', time: '用时最短', difficulty: '难度最低' }
 export const pageSize = 12
@@ -20,20 +21,21 @@ export function menu(data, state) {
     <button ${act('mode', 'related')} aria-pressed="${state.mode === 'related'}">按食材推荐</button>
     <button ${act('mode', 'all')} aria-pressed="${state.mode === 'all'}">全部菜谱</button></div>`
   const none = fav && !data.favorites.size
-  const ratingNote = '给菜谱打 4 星或 5 星会自动收藏，改为低于 4 星会取消收藏。'
-  return `<div class="page-head"><h1>${fav ? '我的收藏' : '菜谱'}</h1>${fav ? '' : tabs}</div>
-    ${
-      none
-        ? empty('heart', '还没有收藏的菜谱', ratingNote, 'show-all', '去看菜谱')
-        : `
+  const ratingNote = '给喜欢的菜打 4 星或 5 星，就能在这里找到它。'
+  if (none)
+    return `<div class="page-head"><h1>我的收藏</h1></div>
+    ${empty('heart', '还没有收藏的菜谱', ratingNote, 'show-all', '去看菜谱')}
+    <section class="home-block"><div class="section-head"><h2>从这些家常菜开始</h2></div>
+    <div class="ideas">${ideas(0, data.favorites)}</div></section>`
+  const heading = fav
+    ? `<div class="page-head saved-heading"><div><h1>我的收藏</h1>
+      <p>已收藏 ${data.favorites.size} 道 · 低于 4 星取消收藏</p></div>${scene('heart')}</div>`
+    : `<div class="page-head menu-head"><div>${scene('book')}<h1>菜谱</h1></div>${tabs}</div>
     <div class="context">
-      ${
-        fav
-          ? `<span>${ratingNote}</span>`
-          : `<button class="link" ${act('fridge')}>${icon('fridge')}已选 ${chosen} 种食材${icon('right')}</button>
-        <span>${state.mode === 'related' ? '4 星起自动收藏' : `共收录 ${recipes.length} 道菜谱`}</span>`
-      }
-    </div>
+      <button class="link" ${act('fridge')}>${icon('fridge')}已选 ${chosen} 种食材${icon('right')}</button>
+      <span>${state.mode === 'related' ? '4 星起自动收藏' : `共收录 ${recipes.length} 道菜谱`}</span>
+    </div>`
+  return `${heading}
     <div class="tools">
       <div class="finder">${search('menu', state.query, '搜索菜名或食材')}
         <label class="sort">${icon('sort')}<select aria-label="排序方式">
@@ -45,7 +47,6 @@ export function menu(data, state) {
           .join('')}</select>${icon('down')}</label></div>
       ${filters('cuisine', cuisines, state.category)}
     </div><div id="matches"></div>`
-    }`
 }
 
 export function resultsInfo({ total, perfect, rows }, state, selected) {
@@ -96,11 +97,14 @@ export function recipeCard({ recipe, percent, ready, missing }, data, comparing)
   const saved = data.favorites.has(recipe.id)
   return `<article class="recipe" data-recipe="${recipe.id}">
     <button class="read" ${act('detail', recipe.id)}>
+      ${photo(recipe.id)}
+      <span class="card-copy">
       <span class="card-title"><strong>${recipe.name}<span class="saved" ${saved ? '' : 'hidden'} aria-label="已收藏">${icon('heart')}</span></strong>
         ${comparing ? `<span class="badge ${missing.length ? 'partial' : ''}">${!missing.length ? '齐全 100%' : `匹配 ${percent}%`}</span>` : icon('right')}</span>
       ${meta(recipe)}
       ${ready.length ? `<span class="line"><span>已备</span>${ready.join('、')}</span>` : ''}
       ${missing.length ? `<span class="line ${comparing ? 'missing' : ''}"><span>${comparing ? '还缺' : '食材'}</span>${missing.join('、')}</span>` : ''}
+      </span>
     </button>
     <div class="card-bottom">${stars(recipe, data.ratings[recipe.id])}
       <button class="link" ${act('detail', recipe.id)} aria-label="查看${recipe.name}做法">做法${icon('right')}</button></div>
@@ -119,6 +123,7 @@ export function detail(result, data, done, from) {
       <span class="saved" ${saved ? '' : 'hidden'}>${icon('heart')}已收藏</span></div>
       <p class="muted">4 星及以上自动收藏</p></div>
     </section>
+    <div class="cooking">
     <section class="mise">
       <h2>所需食材<small>${comparing ? `${ready.length} / ${r.ingredients.length} 已备` : `${r.ingredients.length} 种`}</small></h2>
       <div>${ready.map((n) => `<span class="ok">${icon('check')}${n}</span>`).join('')}
@@ -137,6 +142,7 @@ export function detail(result, data, done, from) {
         .join('')}</ol>
       <p class="finish" ${done.size === r.steps.length ? '' : 'hidden'}>${icon('check')}全部完成，开饭啦！</p>
     </section>
+    </div>
   </article>`
 }
 

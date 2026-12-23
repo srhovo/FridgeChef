@@ -182,7 +182,7 @@
 }
 #catalog section {
   content-visibility: auto;
-  contain-intrinsic-size: auto 480px;
+  contain-intrinsic-size: auto 620px;
 }
 #catalog section h3 {
   font-size: 0.94rem;
@@ -198,9 +198,10 @@
   border: 1px solid var(--line);
   border-radius: 13px;
   min-height: 65px;
-  justify-content: space-between;
-  padding: 8px 12px;
-  text-align: left;
+  position: relative;
+  flex-direction: column;
+  padding: 10px 5px;
+  text-align: center;
   font-size: 0.94rem;
   gap: 3px;
 }
@@ -220,7 +221,18 @@
   margin-top: 3px;
   overflow-wrap: anywhere;
 }
+.catalog-grid .food {
+  width: 37px;
+  height: 37px;
+}
 .catalog-grid .icon {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: var(--light);
+  border-radius: 50%;
+  padding: 2px;
+
   color: var(--green);
   width: 18px;
   height: 18px;
@@ -324,7 +336,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .catalog-grid button {
-    padding: 9px;
+    padding: 9px 3px;
     min-height: 60px;
     font-size: 0.9rem;
   }
@@ -356,7 +368,37 @@
 }
 @media (max-width: 374px) {
   .choose .food {
-    display: none;
+    width: 34px;
+    height: 34px;
+  }
+  .stock-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    padding: 5px 8px 10px 12px;
+    gap: 0 4px;
+  }
+  .stock-row .choose {
+    grid-area: 1/1;
+    min-height: 50px;
+  }
+  .stock-row .remove {
+    grid-area: 1/2;
+  }
+  .stock-row .stepper {
+    grid-area: 2/1/3/3;
+    justify-content: space-between;
+    margin-left: 28px;
+  }
+  .stepper .qty {
+    flex: 1;
+    max-width: none;
+  }
+  .stepper .square {
+    width: 54px;
+  }
+  .row-label small {
+    display: inline;
+    margin-left: 9px;
   }
   .choose {
     gap: 8px;
@@ -373,9 +415,6 @@
   .choose {
     font-size: 0.87rem;
     gap: 5px;
-  }
-  .catalog-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-height: 510px) {
@@ -398,5 +437,145 @@
   }
   #catalog section h3 {
     margin-block: 5px;
+  }
+}
+
+.catalog-grid [aria-pressed='true'] .icon {
+  color: white;
+  background: var(--green);
+}
+#catalog h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#catalog h3 .art {
+  width: 30px;
+}
+#catalog h3 small {
+  font-size: 0.79rem;
+}
+.stock-row:has([aria-pressed='true']) {
+  border-color: #c9e2d0;
+}
+#picked {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--line);
+  padding-block: 4px;
+}
+.picked-chip {
+  flex: none;
+  font-size: 0.86rem;
+  min-height: 44px;
+  padding: 0 10px;
+  gap: 6px;
+  border-radius: 12px;
+  color: var(--green);
+  background: var(--mint);
+}
+.picked-chip .icon {
+  width: 15px;
+  height: 15px;
+}
+.picked-chip:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-height: 510px) {
+  #picked:not([hidden]) {
+    position: static;
+    padding: 0;
+  }
+  #sheet:has(.picked-chip) .sheet-title {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #sheet:has(.picked-chip) .sheet-title button {
+    display: none;
+  }
+  .catalog-grid button {
+    flex-direction: row;
+    padding: 4px 18px 4px 4px;
+  }
+  .catalog-grid .food {
+    width: 24px;
+    height: 24px;
+  }
+  .catalog-grid .icon {
+    top: 2px;
+    right: 2px;
+  }
+}
+#stock-status {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #ebf2e9;
+  padding: 4px;
+  border-radius: 15px;
+  gap: 3px;
+}
+#stock-status button {
+  min-height: 44px;
+  border-radius: 12px;
+  gap: 7px;
+  color: var(--soft);
+  font-size: 0.93rem;
+}
+#stock-status b {
+  font-size: 1.08em;
+  font-variant-numeric: tabular-nums;
+}
+#stock-status [aria-pressed='true'] {
+  background: white;
+  color: var(--deep);
+  box-shadow: 0 1px 5px #21463312;
+}
+@media (min-width: 900px) {
+  body[data-view='fridge'] .tools {
+    grid-template-columns: 1fr 1fr;
+  }
+  body[data-view='fridge'] .filters {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 410px) {
+  #stock-status button {
+    font-size: 0.83rem;
+    gap: 5px;
+  }
+}
+@media (max-width: 355px) {
+  #stock-status button {
+    font-size: 0.77rem;
+    gap: 4px;
+  }
+}
+
+.catalog-grid + .catalog-grid {
+  margin-top: 9px;
+}
+.catalog-grid.compact button {
+  min-height: 62px;
+  text-align: left;
+  align-items: stretch;
+  padding: 8px 20px 8px 9px;
+}
+.compact .pick-info {
+  overflow-wrap: anywhere;
+}
+.catalog-grid.compact .icon {
+  right: 4px;
+  top: 6px;
+}
+@media (max-width: 355px) {
+  .catalog-grid.compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

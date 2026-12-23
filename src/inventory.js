@@ -1,3 +1,4 @@
+import { foodArt, photo, scene, hasDrawing } from './artwork.js'
 import {
   ingredients,
   common,
@@ -10,15 +11,33 @@ import {
   quantityLabel,
   group,
 } from './model.js'
-import { act, icon, meta, search, filters, empty, foodArt, photo, sheetTitle, sheetError } from './ui.js'
+import { act, icon, meta, search, filters, empty, sheetTitle, sheetError } from './ui.js'
 
 export const stock = (items) => [...items.values()].filter((i) => i.inFridge)
 export const countSelected = (items) => [...items.values()].filter(inUse).length
-export const available = (items, filter) =>
-  findFoods(
-    stock(items).map((i) => foodById.get(i.id)),
+const scopes = {
+  all: ['全部库存', () => true],
+  selected: ['已选中', inUse],
+  empty: ['已用完', (row) => !row.quantity],
+}
+export function available(items, filter) {
+  const [, accept] = scopes[filter.scope || 'all']
+  return findFoods(
+    stock(items)
+      .filter(accept)
+      .map((row) => foodById.get(row.id)),
     filter,
   )
+}
+export function inventoryStatus(items, scope) {
+  const records = stock(items)
+  return Object.entries(scopes)
+    .map(
+      ([key, [label, accept]]) =>
+        `<button ${act('scope', key)} aria-pressed="${scope === key}">${label}<b>${records.filter(accept).length}</b></button>`,
+    )
+    .join('')
+}
 
 export function home({ items, favorites }, quick, batch) {
   const date = new Date()
@@ -30,7 +49,7 @@ export function home({ items, favorites }, quick, batch) {
   const label = selected ? '查看推荐' : total ? '选择食材' : '添加食材'
   const lead = total
     ? `库存 <b>${total}</b><span> 种</span> · 已选 <b>${selected}</b><span> 种</span>`
-    : '用手边食材搭配家常菜。'
+    : '用现有食材找好菜'
   const tiles = quick ? common : inventory.slice(0, 7).map((i) => i.id)
   return `<section class="hero">
     <div class="hero-copy">
@@ -50,7 +69,9 @@ export function home({ items, favorites }, quick, batch) {
   <section class="home-block">
     <div class="section-head"><h2>今日灵感</h2><button class="link" ${act('cycle')}>${icon('rotate')}换一批</button></div>
     <div id="ideas" class="ideas">${ideas(batch, favorites)}</div>
-  </section>`
+  </section>
+  <footer class="edition"><span>冰箱管家 · ${document.querySelector('meta[name="build"]').content}</span>
+    ${location.protocol === 'https:' ? `<button class="link" ${act('reload')}>${icon('rotate')}重新加载</button>` : ''}</footer>`
 }
 
 function homeTile(food, row) {
@@ -74,11 +95,14 @@ export function ideas(batch, favorites) {
 }
 
 export function fridge(items, filter) {
-  return `<div class="page-head"><h1>我的冰箱</h1><button class="primary" ${act('open-add')}>${icon('plus')}添加食材</button></div>
-    <div class="tools">${search('fridge', filter.query, '搜索冰箱里的食材或别名')}
+  const filled = stock(items).length > 0
+  return `<div class="page-head fridge-head"><div>${scene('蔬菜')}<h1>我的冰箱</h1></div><button class="primary" ${act('open-add')}>${icon('plus')}添加食材</button></div>
+    <div class="tools" ${filled ? '' : 'hidden'}>
+      <div id="stock-status" role="group" aria-label="库存状态">${inventoryStatus(items, filter.scope)}</div>
+      ${search('fridge', filter.query, '搜索冰箱里的食材或别名')}
       ${filters('category', categories, filter.category)}</div>
     <div id="inventory">${rows(items, filter)}</div>
-    <aside id="summary">${summary(items)}</aside>`
+    <aside id="summary" ${filled ? '' : 'hidden'}>${summary(items)}</aside>`
 }
 export function summary(items) {
   const count = countSelected(items)
@@ -96,6 +120,22 @@ export function rows(items, filter) {
         'reset-fridge',
         '重置筛选',
       )
+    if (filter.scope === 'selected')
+      return empty(
+        'book',
+        '还没选食材',
+        '勾选想用的食材，就能按库存找菜谱。',
+        'reset-fridge',
+        '查看全部库存',
+      )
+    if (filter.scope === 'empty')
+      return empty(
+        '蔬菜',
+        '没有用完的食材',
+        '数量减到 0 的食材会自动归到这里。',
+        'reset-fridge',
+        '查看全部库存',
+      )
     return empty(
       'fridge',
       '冰箱还是空的',
@@ -105,7 +145,13 @@ export function rows(items, filter) {
     )
   }
   return `<div class="row-actions"><span>共 ${foods.length} 种<small> · 点数量可修改</small></span>
-    <div><button class="link" ${act('all')}>全选当前</button><button class="link" ${act('none')}>取消选择</button></div></div>
+    <div>${
+      filter.scope === 'empty'
+        ? `<button class="link" ${act('open-add')}>补充食材${icon('right')}</button>`
+        : `
+      ${filter.scope === 'selected' ? '' : `<button class="link" ${act('all')}>全选当前</button>`}
+      <button class="link" ${act('none')}>取消选择</button>`
+    }</div></div>
     <div class="stock-list">${foods.map((food) => rowHTML(items.get(food.id))).join('')}</div>`
 }
 export function rowHTML(row) {
@@ -130,6 +176,7 @@ export function addSheet(items, draft) {
   return `${sheetTitle('添加食材')}${search('add', draft.query, '搜索食材或别名，如西红柿')}
     ${filters('add-category', categories, draft.category)}
     <div id="catalog">${catalog(items, draft)}</div>
+    <div id="picked" role="group" aria-label="待添加的食材" hidden></div>
     ${sheetError}
     <div class="sheet-actions"><button class="secondary" ${act('cancel')}>取消</button>
     <button class="primary" ${act('save-add')} disabled>选好后添加</button></div>`
@@ -142,32 +189,45 @@ export function catalog(items, draft) {
   if (!list.length)
     return empty('search', '没有匹配的食材', '试试更短的名称，或切换分类。', 'reset-add', '查看全部食材')
   return [...groups]
-    .map(([cat, foods]) =>
-      !foods.length
-        ? ''
-        : `<section><h3>${cat}</h3><div class="catalog-grid">${foods
-            .map((food) => {
-              const row = items.get(food.id)
-              const saved = row?.inFridge && row.quantity > 0
-              const pressed = draft.ids.has(food.id)
-              const note = saved
-                ? '已在冰箱'
-                : (row?.inFridge ? '补货 ' : '') +
-                  quantityLabel(row?.quantity || food.defaultQuantity, food.unit)
-              return `<button ${act('pick', food.id)} aria-pressed="${pressed}" ${saved ? 'disabled' : ''}>
-        <span>${food.name}<small>${note}</small></span>
-        ${icon(saved || pressed ? 'check' : 'plus')}</button>`
-            })
-            .join('')}</div></section>`,
-    )
+    .filter(([, foods]) => foods.length)
+    .map(([cat, foods]) => {
+      // Place the frequently used items first. The category heading illustrates
+      // the compact list, instead of repeating the same picture on every button.
+      const illustrated = [],
+        compact = []
+      for (const food of foods) {
+        const art = hasDrawing(food)
+        const row = items.get(food.id)
+        const saved = row?.inFridge && row.quantity > 0
+        const pressed = draft.ids.has(food.id)
+        const note = saved
+          ? '已在冰箱'
+          : (row?.inFridge ? '补货 ' : '') + quantityLabel(row?.quantity || food.defaultQuantity, food.unit)
+        const button = `<button ${act('pick', food.id)} aria-pressed="${pressed}" ${saved ? 'disabled' : ''}>
+          ${art ? foodArt(food) : ''}<span class="pick-info">${food.name}<small>${note}</small></span>
+          ${icon(saved || pressed ? 'check' : 'plus')}</button>`
+        if (art) illustrated.push(button)
+        else compact.push(button)
+      }
+      return `<section><h3>${scene(cat)}${cat}<small>${foods.length} 种</small></h3>
+        ${illustrated.length ? `<div class="catalog-grid">${illustrated.join('')}</div>` : ''}
+        ${compact.length ? `<div class="catalog-grid compact">${compact.join('')}</div>` : ''}
+        </section>`
+    })
     .join('')
+}
+
+export function pickedFood(id) {
+  const food = foodById.get(id)
+  return `<button class="picked-chip" ${act('unpick', id)} aria-label="取消添加${food.name}">${food.name}${icon('close')}</button>`
 }
 
 export function editSheet(row, removing) {
   const food = foodById.get(row.id)
   if (removing)
     return `${sheetTitle('移出冰箱')}
-    <p>确定移除${food.name}（${row.quantity} ${food.unit}）？${row.quantity ? '下次添加会记住这个数量。' : '下次添加会恢复默认数量。'}</p>
+    <div class="edit-label">${foodArt(food)}${food.name} · ${row.quantity} ${food.unit}</div>
+    <p>确定从冰箱移除吗？${row.quantity ? '下次添加会记住这个数量。' : '下次添加会恢复默认数量。'}</p>
     ${sheetError}<div class="sheet-actions"><button class="secondary" ${act('cancel')}>取消</button>
     <button class="danger" ${act('confirm-remove')}>确认移除</button></div>`
   return `<div class="edit-sheet">${sheetTitle('修改数量')}
