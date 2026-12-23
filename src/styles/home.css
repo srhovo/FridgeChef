@@ -1,0 +1,448 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  min-height: 300px;
+  background: linear-gradient(105deg, #e6f3df 0%, #edf6de 54%, #fcf3d8);
+}
+.hero-copy {
+  padding: 36px 0 37px 5.4%;
+  position: relative;
+  z-index: 1;
+}
+.hero h1 {
+  color: #183e2b;
+  font-size: clamp(2.5rem, 4vw, 3.15rem);
+  letter-spacing: 0.015em;
+  line-height: 1.28;
+  margin: 10px 0 13px;
+}
+.hero em {
+  position: relative;
+  font-style: normal;
+  white-space: nowrap;
+}
+.hero em svg {
+  position: absolute;
+  bottom: 0.018em;
+  left: -1%;
+  width: 101%;
+  z-index: -1;
+  color: #f7cd69;
+}
+.hero-sub {
+  color: #4c6857;
+  font-size: 1.04rem;
+  letter-spacing: 0.02em;
+}
+.hero-sub b {
+  color: var(--deep);
+  font-weight: 750;
+}
+.date {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 550;
+  color: #4c6c53;
+  font-size: 0.9rem;
+}
+.date span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.date .icon {
+  width: 20px;
+  height: 20px;
+  fill: #ffe59d;
+  stroke: #bd7b17;
+}
+.hero .primary {
+  min-height: 49px;
+  padding-inline: 24px;
+  margin-top: 25px;
+  font-size: 1rem;
+  border-radius: 14px;
+  gap: 9px;
+  box-shadow: 0 4px 8px #17683e17;
+}
+.hero .primary .icon {
+  stroke-width: 2.25;
+}
+.kitchen {
+  position: absolute;
+  inset: 5% 3% 4.2% 48%;
+  background: center / contain no-repeat url('../art/kitchen.webp');
+  mix-blend-mode: multiply;
+}
+.home-block {
+  margin-top: 27px;
+}
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 14px;
+}
+.tile {
+  position: relative;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 5px 12px;
+  min-height: 112px;
+  box-shadow: var(--shadow);
+  font-size: 0.96rem;
+}
+.food {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  flex: none;
+}
+.sprite {
+  clip-path: inset(3% 0 0);
+  background: url('../art/market.webp') 0 0/400% 400% no-repeat;
+  mix-blend-mode: multiply;
+}
+.fallback {
+  background: var(--light);
+  color: var(--green);
+  border-radius: 50%;
+}
+.fallback .icon {
+  height: 50%;
+  width: 50%;
+}
+.tile-mark {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border-radius: 20px;
+  background: #eef6ed;
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+}
+.tile-mark .icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.1;
+}
+.tile-mark.added {
+  background: var(--green);
+  color: white;
+}
+.tile small {
+  font-size: 0.81rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  margin-top: -4px;
+  font-variant-numeric: tabular-nums;
+}
+.tile.extra {
+  font-size: 0.9rem;
+  border: 1.5px dashed #bdd6c4;
+  box-shadow: none;
+  color: var(--green);
+  background: #f1f8ee;
+}
+.tile.extra .icon {
+  width: 30px;
+  height: 30px;
+}
+.ideas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.idea {
+  display: block;
+  text-align: left;
+  min-width: 0;
+  border-radius: var(--r);
+  color: var(--ink);
+}
+.photo {
+  display: block;
+  position: relative;
+  aspect-ratio: 1.92;
+  border-radius: var(--r);
+  width: 100%;
+  overflow: hidden;
+  background: var(--light);
+}
+.photo i {
+  display: block;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  aspect-ratio: 1.5;
+  width: 100%;
+  transform: scale(1.025);
+  background: url('../art/inspiration.webp') 0 0/300% 300% no-repeat;
+  transition: transform 0.25s;
+}
+.idea strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.16rem;
+  margin: 13px 1px 6px;
+}
+.i-heart {
+  transform: scale(0.96);
+}
+.saved .i-heart,
+.idea .i-heart {
+  color: #cd5843;
+  fill: currentColor;
+}
+.meta {
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--soft);
+  font-weight: 400;
+}
+.meta i {
+  width: 3px;
+  height: 3px;
+  background: #98a69b;
+  border-radius: 50%;
+  margin-inline: 4px;
+}
+.meta svg {
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  .tile:hover {
+    border-color: #a7c8aa;
+    box-shadow: 0 4px 14px #2448310d;
+  }
+  .tile:hover .tile-mark {
+    background: var(--green);
+    color: white;
+  }
+  .idea:hover .photo i {
+    transform: scale(1.065);
+  }
+  .idea:hover strong {
+    color: var(--green);
+  }
+}
+@media (max-width: 1000px) {
+  .tile-grid {
+    gap: 10px;
+  }
+  .tile {
+    padding: 16px 4px 11px;
+    min-height: 105px;
+  }
+  .tile .food {
+    width: 49px;
+    height: 49px;
+  }
+  .tile-mark {
+    top: 5px;
+    right: 5px;
+  }
+  .ideas {
+    gap: 14px;
+  }
+}
+@media (max-width: 820px) {
+  .hero {
+    min-height: 250px;
+  }
+  .hero-copy {
+    padding-block: 26px;
+  }
+  .hero h1 {
+    font-size: 2.28rem;
+  }
+  .hero-sub {
+    font-size: 0.93rem;
+  }
+  .kitchen {
+    left: 49%;
+  }
+  .tile-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tile {
+    min-height: 86px;
+    padding-block: 10px;
+    gap: 3px;
+  }
+  .tile .food {
+    width: 44px;
+    height: 44px;
+  }
+  .tile-label {
+    font-size: 0.9rem;
+  }
+  .idea strong {
+    font-size: 1.05rem;
+  }
+  .idea .meta {
+    font-size: 0.78rem;
+    gap: 3px;
+  }
+}
+@media (max-width: 660px) {
+  .hero {
+    border-radius: 20px;
+    min-height: clamp(186px, 46vw, 228px);
+  }
+  .hero-copy {
+    padding: 22px 0 22px 5.6%;
+  }
+  .hero h1 {
+    font-size: clamp(1.48rem, 6.55vw, 2.2rem);
+    margin: 9px 0 7px;
+    letter-spacing: -0.025em;
+  }
+  .date {
+    font-size: 0.73rem;
+    gap: 5px;
+  }
+  .date .icon {
+    width: 15px;
+    height: 15px;
+  }
+  .hero-sub {
+    font-size: clamp(0.74rem, 3.1vw, 0.88rem);
+    max-width: 39vw;
+    letter-spacing: 0;
+  }
+  .kitchen {
+    inset: 6% 1% 4% 47%;
+  }
+  .hero .primary {
+    min-height: 44px;
+    font-size: 0.89rem;
+    margin-top: 17px;
+    padding: 10px 15px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+  .hero .primary .icon {
+    width: 18px;
+    height: 18px;
+  }
+  .hero .i-arrow {
+    display: none;
+  }
+  .home-block {
+    margin-top: 17px;
+  }
+  .tile {
+    border-radius: 15px;
+    min-height: 88px;
+    gap: 3px;
+  }
+  .tile .food {
+    width: 43px;
+    height: 43px;
+  }
+  .tile small {
+    font-size: 0.72rem;
+    margin-top: 0;
+  }
+  .tile-mark {
+    width: 18px;
+    height: 18px;
+  }
+  .tile-mark .icon {
+    width: 13px;
+    height: 13px;
+  }
+  .ideas {
+    display: flex;
+    overflow: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    margin-inline-end: calc(-1 * var(--edge-r));
+    padding-inline-end: var(--edge-r);
+    padding-bottom: 4px;
+  }
+  .ideas::-webkit-scrollbar {
+    display: none;
+  }
+  .idea {
+    flex: none;
+    width: 46%;
+    scroll-snap-align: start;
+  }
+  .idea:focus-visible {
+    outline-offset: -3px;
+  }
+  .idea .photo {
+    aspect-ratio: 1.48;
+  }
+  .idea strong {
+    margin: 9px 0 5px;
+    font-size: 1rem;
+  }
+  .idea .meta {
+    font-size: 0.77rem;
+    gap: 3px;
+  }
+  .idea .meta i {
+    margin-inline: 2px;
+  }
+  .idea .meta svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+@media (max-width: 420px) {
+  .hero-sub span {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .tile-grid {
+    gap: 8px;
+  }
+  .tile {
+    min-height: 82px;
+  }
+  .tile .food {
+    width: 37px;
+    height: 37px;
+  }
+  .tile-label {
+    font-size: 0.82rem;
+  }
+  .idea {
+    width: 50%;
+  }
+  .hero-sub {
+    max-width: 38vw;
+    font-size: 0.72rem;
+    line-height: 1.45;
+  }
+  .hero h1 {
+    font-size: 1.37rem;
+  }
+  .hero-copy {
+    padding-left: 5%;
+  }
+  .kitchen {
+    inset-inline: 49% 0%;
+  }
+}

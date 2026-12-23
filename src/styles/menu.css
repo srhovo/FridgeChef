@@ -1,0 +1,494 @@
+.modes {
+  display: flex;
+  background: #eaf1e9;
+  border-radius: 15px;
+  padding: 3px;
+}
+.modes button {
+  font-size: 0.94rem;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 0 18px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.modes [aria-pressed='true'] {
+  background: white;
+  color: var(--green);
+  box-shadow: 0 1px 6px #23432a13;
+  font-weight: 650;
+}
+.context {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: -10px 0 15px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.finder {
+  display: flex;
+  gap: 12px;
+}
+.finder .search {
+  flex: 1;
+}
+.sort {
+  position: relative;
+  gap: 4px;
+  padding: 0 13px;
+}
+.sort svg {
+  width: 17px;
+  pointer-events: none;
+}
+.sort select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+  padding: 0 24px 0 40px;
+  appearance: none;
+  -webkit-appearance: none;
+  font-size: 0.93rem;
+  color: var(--ink);
+  outline: none;
+}
+.sort .i-down {
+  margin-left: 74px;
+}
+.ready {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 0.89rem;
+  color: var(--soft);
+}
+.ready[aria-pressed='true'] {
+  color: var(--green);
+}
+.ready .check {
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
+}
+#cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.recipe {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  min-width: 0;
+  position: relative;
+}
+.read {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 19px 20px 14px;
+  width: 100%;
+  border-radius: var(--r);
+  font-weight: 400;
+  text-align: left;
+  gap: 8px;
+}
+.card-title,
+.card-bottom,
+.saved,
+#score {
+  display: flex;
+  align-items: center;
+}
+.card-title,
+.card-bottom {
+  justify-content: space-between;
+  gap: 7px;
+}
+.card-title strong {
+  font-size: 1.13rem;
+}
+.badge {
+  background: var(--mint);
+  color: var(--green);
+  white-space: nowrap;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.775rem;
+  padding: 5px 9px;
+}
+.badge.partial {
+  color: var(--amber);
+  background: #fff3dd;
+}
+.read .meta {
+  margin-bottom: 6px;
+  font-size: 0.84rem;
+}
+.line {
+  display: flex;
+  gap: 9px;
+  font-size: 0.875rem;
+  color: #475c4f;
+  line-height: 1.6;
+}
+.line > span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.line.missing > span,
+.missing {
+  color: var(--amber);
+}
+.ok {
+  color: var(--green);
+}
+.card-title .saved {
+  display: inline-flex;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.card-bottom .link {
+  font-size: 0.875rem;
+  gap: 1px;
+  white-space: nowrap;
+}
+.card-bottom .link svg {
+  width: 15px;
+}
+.card-bottom {
+  min-height: 56px;
+  margin: 0 18px;
+  border-top: 1px solid var(--line);
+}
+.stars {
+  display: flex;
+  margin-left: -9px;
+}
+.stars button {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: #88988b;
+}
+.stars svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.65;
+}
+.stars .filled svg {
+  color: #c88010;
+  fill: #ffbe3d;
+}
+.saved {
+  font-size: 0.81rem;
+  color: #a23c2d;
+  gap: 4px;
+  white-space: nowrap;
+}
+.saved svg {
+  width: 15px;
+  height: 15px;
+}
+#more {
+  display: flex;
+  justify-content: center;
+}
+#more button {
+  margin-top: 24px;
+}
+.detail {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.back {
+  margin: -8px 0 12px -4px;
+}
+.recipe-intro {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-bottom: 22px;
+}
+.recipe-intro .photo {
+  max-width: 46%;
+  aspect-ratio: 1.55;
+}
+.recipe-intro h1 {
+  margin-bottom: 10px;
+}
+#score {
+  margin-top: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#score .stars svg {
+  width: 24px;
+  height: 24px;
+}
+.mise,
+.directions {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 22px 26px;
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+}
+.detail h2 {
+  font-size: 1.17rem;
+}
+.mise > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+.mise span {
+  display: flex;
+  align-items: center;
+  font-size: 0.93rem;
+  font-weight: 550;
+  background: #fff4e1;
+  border-radius: 10px;
+  padding: 7px 12px;
+  gap: 6px;
+}
+.mise span.ok {
+  background: var(--mint);
+}
+.mise span.needed {
+  background: var(--light);
+}
+.card-title > .icon {
+  color: var(--muted);
+  width: 16px;
+}
+.mise svg {
+  width: 16px;
+}
+.directions {
+  margin-top: 16px;
+  padding-top: 15px;
+}
+#progress .section-head {
+  margin: 0;
+}
+#progress .section-head > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--green);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+progress {
+  display: block;
+  height: 7px;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--light);
+  border: none;
+  accent-color: var(--green);
+  margin: 9px 0 16px;
+}
+progress::-webkit-progress-bar {
+  background: var(--light);
+}
+progress::-webkit-progress-value {
+  background: var(--green);
+  border-radius: 8px;
+}
+progress::-moz-progress-bar {
+  background: var(--green);
+}
+ol {
+  list-style: none;
+  padding: 0;
+}
+li + li {
+  border-top: 1px solid var(--line);
+}
+.step {
+  width: 100%;
+  text-align: left;
+  padding: 18px 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 15px;
+  line-height: 1.75;
+  font-weight: 450;
+}
+.step > span:first-child {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--light);
+  color: var(--green);
+  height: 30px;
+  width: 30px;
+  font-weight: 650;
+  font-size: 0.94rem;
+  align-self: start;
+}
+.step[aria-pressed='true'] {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.step[aria-pressed='true'] > span:first-child {
+  background: var(--mint);
+}
+.finish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: var(--mint);
+  color: var(--green);
+  border-radius: 12px;
+  padding: 14px;
+}
+@media (hover: hover) {
+  .recipe:hover {
+    border-color: #bcd6c3;
+  }
+  .read:hover strong {
+    color: var(--green);
+  }
+  .stars button:hover svg {
+    fill: #ffdb86;
+    color: #bd8219;
+  }
+  .step:hover {
+    color: var(--green);
+  }
+}
+@media (max-width: 1120px) {
+  #cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .finder {
+    gap: 8px;
+  }
+  .finder .search {
+    gap: 6px;
+    padding-left: 11px;
+  }
+  .finder input::placeholder {
+    font-size: 0.88rem;
+  }
+  .sort {
+    padding-inline: 10px;
+  }
+  .sort select {
+    font-size: 0.88rem;
+    padding-inline: 32px 22px;
+  }
+  .sort .i-down {
+    margin-left: 60px;
+  }
+  .modes button {
+    font-size: 0.87rem;
+    padding: 0 12px;
+  }
+  .context {
+    margin: -6px 0 10px;
+    font-size: 0.805rem;
+  }
+  .detail .muted {
+    font-size: 0.825rem;
+  }
+  .recipe-intro {
+    gap: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .recipe-intro .photo {
+    max-width: none;
+    aspect-ratio: 2.1;
+  }
+  .recipe-intro > div {
+    width: 100%;
+  }
+  .detail h2 {
+    font-size: 1.04rem;
+  }
+  .back {
+    margin-bottom: 6px;
+  }
+  .mise,
+  .directions {
+    padding: 17px;
+  }
+  #progress .section-head > div {
+    gap: 9px;
+    font-size: 0.88rem;
+  }
+  .detail h2 small {
+    font-size: 0.81rem;
+    margin-left: 7px;
+  }
+  .step {
+    gap: 11px;
+  }
+  .step > span:first-child {
+    height: 27px;
+    width: 27px;
+  }
+  .card-bottom {
+    margin: 0 14px;
+  }
+  .read {
+    padding: 16px;
+  }
+}
+@media (max-width: 700px) {
+  #cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 370px) {
+  .sort .i-sort {
+    display: none;
+  }
+  .sort select {
+    padding-left: 8px;
+  }
+  .sort {
+    padding-inline: 6px;
+  }
+  .saved {
+    font-size: 0;
+  }
+  .card-bottom {
+    margin-inline: 9px;
+    gap: 0;
+  }
+  .card-bottom .link {
+    font-size: 0.82rem;
+  }
+  .modes button {
+    font-size: 0.82rem;
+    padding: 0 10px;
+  }
+  .directions {
+    padding: 12px;
+  }
+  .stars {
+    margin-left: -6px;
+  }
+  .step {
+    font-size: 0.94rem;
+  }
+}
