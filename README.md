@@ -2,6 +2,12 @@
 
 用手边的食材找家常菜。可直接用现代浏览器打开根目录的 `index.html`，不需要安装依赖或连接网络。页面自带 358 种食材、582 条菜谱以及本地插图和菜品示意图。
 
+## 手机安装
+
+- [网页原入口](https://srhovo.github.io/FridgeChef/) · [备用入口](https://xiaxuefridge.pages.dev/) · [微信内打开](https://www.axureshow.com/project/W2dy17fD/)。在 Safari 中点共享，选择「添加到主屏幕」即可使用冰箱图标。请固定使用同一个入口，库存与评分没有跨站同步。
+- [安卓 APK 1.0.0](https://xiaxuefridge.pages.dev/fridge-1.0.0.apk) 内置食材、菜谱和插图，离线可启动。联网启动时检查本项目的 `version.json`，用户确认后下载并校验 ZIP。请保存当前编辑再重启。
+- 原生包名为 `com.srhovo.fridgechef`。以后发布 APK 须保留 1.0.0 的签名并递增 versionCode。网页构建不会自动生成安卓资源，更新时请用配套的安卓工程同时生成版本清单与 ZIP。签名文件不进仓库。
+
 ## 核对访问版本
 
 正式入口为 [冰箱管家](https://srhovo.github.io/FridgeChef/)。合并后，GitHub Pages 需要完成发布，浏览器也可能暂存上一次访问的页面。首页底部的八位编号与产物中 `meta[name=build]` 相同，由页面内容计算。在 HTTPS 入口点「重新加载」会带新的查询参数重新打开同一路径，保留本机库存和评分。未保存的临时步骤会随刷新重置。没有此按钮的旧页面可以用新查询参数打开原地址，不必清空浏览器数据。

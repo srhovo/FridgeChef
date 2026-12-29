@@ -1,0 +1,8 @@
+{
+  "appId": "com.srhovo.fridgechef",
+  "version": "1.0.0",
+  "url": "https://xiaxuefridge.pages.dev/fridge-1.0.0.zip",
+  "checksum": "44897a99ce44304f4783db84e154a631ad9737f5e3580efda48df56efd696d0a",
+  "notes": "内置离线食材管理、菜谱与烹饪步骤。支持启动时检查更新。",
+  "releaseNotes": "内置离线食材管理、菜谱与烹饪步骤。支持启动时检查更新。"
+}
