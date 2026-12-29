@@ -4,9 +4,11 @@
 
 ## 手机安装
 
-- [网页原入口](https://srhovo.github.io/FridgeChef/) · [备用入口](https://xiaxuefridge.pages.dev/) · [微信内打开](https://www.axureshow.com/project/W2dy17fD/)。在 Safari 中点共享，选择「添加到主屏幕」即可使用冰箱图标。请固定使用同一个入口，库存与评分没有跨站同步。
-- [安卓 APK 1.0.0](https://xiaxuefridge.pages.dev/fridge-1.0.0.apk) 内置食材、菜谱和插图，离线可启动。联网启动时检查本项目的 `version.json`，用户确认后下载并校验 ZIP。请保存当前编辑再重启。
-- 原生包名为 `com.srhovo.fridgechef`。以后发布 APK 须保留 1.0.0 的签名并递增 versionCode。网页构建不会自动生成安卓资源，更新时请用配套的安卓工程同时生成版本清单与 ZIP。签名文件不进仓库。
+- [原入口](https://srhovo.github.io/FridgeChef/) · [备用](https://xiaxuefridge.pages.dev/) · [微信直开](https://www.axureshow.com/project/W2dy17fD/)。用 Safari 打开原入口，在共享菜单中选择「添加到主屏幕」。数据保存在本机，不同入口不会自动同步。
+- 微信小程序链接为 `#小程序://AxureShow/lv7UwBYhuF7kuNq`。发送到聊天后点击使用。
+- **已安装 1.0.0 可继续用应用内网页更新。** 1.0.1 使用长期签名，无法直接覆盖 1.0.0。卸载会清空本机库存和评分，如需换装，请先截图记录。首次安装可直接下载。[蒲公英](https://www.pgyer.com/bingxiangguanjia) · [备用 APK 1.0.1](https://xiaxuefridge.pages.dev/fridge-1.0.1.apk)。
+- 可离线管理库存、查询菜谱和查看烹饪步骤。联网启动会检查本项目的 `version.json`，用户确认后下载并校验网页资源。请先保存内容再重启。
+- 包名为 `com.srhovo.fridgechef`。继续发布 APK 时使用 1.0.1 的长期签名并递增 versionCode。网页变更需用配套构建脚本生成安卓清单和 ZIP。签名与口令不要上传到仓库。
 
 ## 核对访问版本
 
